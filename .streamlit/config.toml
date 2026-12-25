@@ -1,0 +1,12 @@
+[server]
+address = "localhost"
+
+[theme]
+base = "dark"
+primaryColor = "#2F7DF6"
+backgroundColor = "#081B45"
+secondaryBackgroundColor = "#16336E"
+textColor = "#F2F6FF"
+baseFontSize = 20
+font = "sans-serif"
+baseRadius = "large"
