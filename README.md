@@ -1,3 +1,6 @@
+## Demo
+
+[![Watch the demo](https://img.youtube.com/vi/2yGrMMKvTDc/hqdefault.jpg)](https://www.youtube.com/watch?v=2yGrMMKvTDc)
 # AI SRE Agent
 
 An agent that investigates an incident on Kubernetes using real metrics, pod status and logs,
