@@ -1,0 +1,19 @@
+# Steady user traffic from inside the cluster, so it survives pod restarts.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: traffic, namespace: ai-sre}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: traffic}
+  template:
+    metadata:
+      labels: {app: traffic}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: traffic
+          image: curlimages/curl
+          command: [sh, -c, "while true; do curl -s -m 5 -o /dev/null http://demo-api:8000/work; sleep 0.5; done"]
+          resources:
+            limits: {cpu: 100m, memory: 32Mi}

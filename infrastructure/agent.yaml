@@ -1,0 +1,39 @@
+# The agent's identity: it can read pods, logs and events in ai-sre. Nothing else.
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: sre-agent, namespace: ai-sre}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: sre-agent-read, namespace: ai-sre}
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: sre-agent-read, namespace: ai-sre}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: sre-agent-read}
+subjects:
+  - {kind: ServiceAccount, name: sre-agent, namespace: ai-sre}
+---
+apiVersion: batch/v1
+kind: Job
+metadata: {name: sre-agent, namespace: ai-sre}
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      serviceAccountName: sre-agent
+      restartPolicy: Never
+      containers:
+        - name: agent
+          image: sre-agent:v1
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: PROMETHEUS_URL, value: "http://prometheus:9090"}
+            - {name: OLLAMA_URL, value: "http://host.docker.internal:11434"}
+            - {name: OLLAMA_MODEL, value: "qwen3:4b"}
+          resources:
+            limits: {memory: 512Mi}
